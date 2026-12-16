@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
@@ -97,6 +98,24 @@ def main() -> int:
     for selector in ("btn-arcade", "btn-versus", "charGrid"):
         if selector not in game_source:
             fail(f"Game startup/selection code is missing {selector!r}")
+    for game_contract in (
+        "const RANDOM_POOL = Object.freeze(['mistikwiz', 'crater', 'dcb', 'dcr']);",
+        "CHAR[RANDOM_POOL[Math.floor(Math.random() * RANDOM_POOL.length)]]",
+        "prefers-reduced-motion: reduce",
+        "setAttribute('role', 'button')",
+        "setAttribute('aria-disabled'",
+        "const selectedCard = grid.querySelectorAll('.char-card')[state.focus];",
+        "selectedCard?.focus();",
+        "function shouldDeferKeyboardToControl(target)",
+        "if (shouldDeferKeyboardToControl(e.target)) return;",
+    ):
+        if game_contract not in game_source:
+            fail(f"Game accessibility/selection contract is missing {game_contract!r}")
+    if game_source.count("if (shouldDeferKeyboardToControl(e.target)) return;") != 2:
+        fail("Both input and global game handlers must defer to native controls")
+    prevent_keys_match = re.search(r"const PREVENT_KEYS = new Set\(\[([^\]]*)\]\);", game_source)
+    if not prevent_keys_match or "'tab'" in prevent_keys_match.group(1):
+        fail("Tab must preserve native browser focus navigation")
     if check_local_references(game_path, game_audit) < 3:
         fail("Game page is missing expected local audio/image resources")
 
@@ -141,6 +160,19 @@ def main() -> int:
         if required_security_setting not in activity_source:
             fail(f"Android WebView configuration is missing {required_security_setting!r}")
 
+    for workflow_path in sorted((ROOT / ".github/workflows").glob("*.yml")):
+        for line_number, line in enumerate(workflow_path.read_text(encoding="utf-8").splitlines(), start=1):
+            match = re.match(r"\s*uses:\s*(\S+)", line)
+            if not match:
+                continue
+            action_ref = match.group(1)
+            if action_ref.startswith("./"):
+                continue
+            if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*@[0-9a-fA-F]{40}", action_ref):
+                fail(
+                    f"{workflow_path.relative_to(ROOT)}:{line_number}: GitHub Actions must be pinned to a full SHA: {action_ref}"
+                )
+
     if errors:
         print("Smoke checks failed:")
         for error in errors:
@@ -149,7 +181,7 @@ def main() -> int:
 
     print(
         "Smoke checks passed: landing page, game menu/selection, local resource references, "
-        "Android asset sync, WebView hardening, and manifest permissions."
+        "Android asset sync, WebView hardening, manifest permissions, and SHA-pinned GitHub Actions."
     )
     return 0
 

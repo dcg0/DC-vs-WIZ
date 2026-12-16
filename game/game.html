@@ -66,6 +66,7 @@
   .char-card:hover,.char-card.focused{border-color:var(--neon-yellow);transform:translateY(-6px) scale(1.04);box-shadow:0 10px 26px rgba(255,210,31,.42);}
   .char-card.locked{filter:grayscale(1) brightness(.42);border-color:#5c5c70;}
   .char-card.locked.focused{filter:grayscale(.8) brightness(.58);border-color:#b44cff;box-shadow:0 10px 26px rgba(180,76,255,.38);}
+  .char-card:focus-visible,.menu button:focus-visible,.assist-btn:focus-visible,.deck-chip:focus-visible,#music-fab:focus-visible,#back-fab:focus-visible{outline:3px solid var(--neon-yellow);outline-offset:3px;}
   .char-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5));}
   .char-card .cname{position:absolute;bottom:16px;left:0;right:0;text-align:center;padding:.35em .2em;background:linear-gradient(180deg,transparent,rgba(0,0,0,.9));font-size:clamp(.55rem,.95vw,.78rem);letter-spacing:.1em;font-family:Impact,sans-serif;}
   .char-card .cassist{position:absolute;bottom:0;left:0;right:0;text-align:center;background:linear-gradient(90deg,#1b46c8,#ff2bd6);font-size:clamp(.45rem,.8vw,.62rem);letter-spacing:.08em;font-family:Impact,sans-serif;padding:.25em 0;}
@@ -175,11 +176,15 @@
   .deck-chip.tag b{color:#ffd9f4;}
   @media(max-width:600px){
     #stage{border-radius:0;}
-    .deck-caption{font-size:6px;letter-spacing:.04em;}
+    .deck-caption{font-size:8px;letter-spacing:.04em;}
     .deck-action{font-size:9px;}
     .stick-direction{font-size:13px;}
     #promo-poster{margin-bottom:0;}
     .music-control-row{padding:8px 8px 12px;gap:8px;}
+  }
+  @media(prefers-reduced-motion: reduce){
+    *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important;}
+    .char-card:hover,.char-card.focused{transform:none!important;}
   }
 </style>
 </head>
@@ -270,7 +275,7 @@
 
     <div id="screen-select" class="screen hidden" data-testid="screen-select">
       <div class="title" style="font-size:clamp(1.3rem,3.4vw,2.4rem);">ELIGE TU PERSONAJE 1 VS 1</div>
-      <div class="ts-head" id="selectPrompt">JUGADOR 1</div>
+      <div class="ts-head" id="selectPrompt" aria-live="polite" aria-atomic="true">JUGADOR 1</div>
       <div class="char-grid" id="charGrid"></div>
       <div class="hint" data-testid="select-hint">FLECHAS / CLIC PARA ELEGIR · ENTER CONFIRMAR · ESC VOLVER</div>
     </div>
@@ -435,9 +440,14 @@ const KEYMAP_P2 = {
   assistA: '7', assistB: '8', start: '0',
 };
 
+function shouldDeferKeyboardToControl(target) {
+  if (!(target instanceof Element)) return false;
+  const control = target.closest('button, a[href], input, select, textarea, summary, [role="button"], [role="link"], [contenteditable="true"], [tabindex]:not([tabindex="-1"])');
+  return Boolean(control && !target.closest('#charGrid .char-card'));
+}
 const PREVENT_KEYS = new Set([
   ...Object.values(KEYMAP_P1), ...Object.values(KEYMAP_P2),
-  'escape', ' ', 'tab', 'shift',
+  'escape', ' ', 'shift',
 ]);
 
 const Input = (() => {
@@ -446,6 +456,7 @@ const Input = (() => {
   const pads = {};        // estado por jugador traducido desde teclado/mando
 
   window.addEventListener('keydown', (e) => {
+    if (shouldDeferKeyboardToControl(e.target)) return;
     const k = e.key.toLowerCase();
     if (!state[k]) tapped[k] = true;
     state[k] = true;
@@ -3789,8 +3800,8 @@ const Game = {
     this.mode = mode;
     this.reset();
     Audio.init(); Audio.resume();
-    renderSelect();
     setScreen('select');
+    renderSelect();
   },
 
   cpuPicks(route) {
@@ -4063,6 +4074,24 @@ function setScreen(id) {
   Audio.init(); Audio.resume();
 }
 
+const RANDOM_POOL = Object.freeze(['mistikwiz', 'crater', 'dcb', 'dcr']);
+function makeSelectionCardAccessible(card, label, index, state, grid, disabled = false) {
+  card.setAttribute('role', 'button');
+  card.setAttribute('tabindex', '0');
+  card.setAttribute('aria-label', label);
+  card.setAttribute('aria-disabled', String(disabled));
+  card.addEventListener('focus', () => {
+    state.focus = index;
+    grid.querySelectorAll('.char-card').forEach((candidate) => candidate.classList.toggle('focused', candidate === card));
+  });
+  card.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      event.stopPropagation();
+      card.click();
+    }
+  });
+}
 function renderSelect() {
   const grid = $('charGrid');
   if (!grid) return;
@@ -4081,8 +4110,10 @@ function renderSelect() {
     const el = document.createElement('div');
     el.className = 'char-card' + (idx === state.focus ? ' focused' : '') + (locked ? ' locked' : '');
     el.dataset.char = c.id;
+    makeSelectionCardAccessible(el, locked ? `${c.name}, bloqueado` : c.name, idx, state, grid, locked);
     const art = Art.get(c.id);
     const im = document.createElement('img');
+    im.alt = '';
     const unlockPoster = c.id === 'dcakuma' ? UNLOCK_ART.dcakuma : (c.id === 'wzm' ? UNLOCK_ART.wizz : null);
     const fr = art.frames[POSE[c.bank].idle];
     const portrait = SELECT_PORTRAITS[c.id];
@@ -4117,13 +4148,13 @@ function renderSelect() {
   });
   /* Tarjeta sorpresa: solo puede entregar uno de estos cuatro personajes. */
   const randomIdx = ROSTER.length;
-  const randomPool = ['mistikwiz', 'crater', 'dcb', 'dcr'];
   const randomCard = document.createElement('div');
   randomCard.className = 'char-card crater-random-card' + (state.focus === randomIdx ? ' focused' : '');
   randomCard.dataset.char = 'crater-random';
+  makeSelectionCardAccessible(randomCard, 'Personaje aleatorio', randomIdx, state, grid);
   randomCard.style.background = 'radial-gradient(circle at 50% 35%, rgba(255,106,42,.58), rgba(18,7,42,.95) 70%)';
   randomCard.style.borderColor = '#ff6a2a';
-  randomCard.innerHTML = '<div style="position:absolute;inset:0;display:grid;place-items:center;padding-bottom:26px;color:#ffd21f;font:900 clamp(48px,7vw,88px) Impact,sans-serif;text-shadow:0 4px 0 #000,0 0 18px #ff6a2a;">?</div><div class="cname">RANDOM</div>';
+  randomCard.innerHTML = '<div aria-hidden="true" style="position:absolute;inset:0;display:grid;place-items:center;padding-bottom:26px;color:#ffd21f;font:900 clamp(48px,7vw,88px) Impact,sans-serif;text-shadow:0 4px 0 #000,0 0 18px #ff6a2a;">?</div><div class="cname" aria-hidden="true">RANDOM</div>';
   randomCard.onclick = () => { state.focus = randomIdx; confirmPick(); };
   grid.appendChild(randomCard);
   /* CPU o J2 en versus */
@@ -4132,13 +4163,15 @@ function renderSelect() {
     const o = $('otherTeam');
     if (o) o.innerHTML = other.picks.map((p) => `<span>${CHAR[p.charId].name}</span>`).join('') || '<span>PENDIENTE</span>';
   }
+  const selectedCard = grid.querySelectorAll('.char-card')[state.focus];
+  selectedCard?.focus();
 }
 
 function confirmPick() {
   const side = Game.selectSide;
   const state = side === 1 ? Game.p1 : Game.p2;
   const c = state.focus === ROSTER.length
-    ? CHAR[randomPool[Math.floor(Math.random() * randomPool.length)]]
+    ? CHAR[RANDOM_POOL[Math.floor(Math.random() * RANDOM_POOL.length)]]
     : ROSTER[state.focus];
   if (state.focus !== ROSTER.length && ((c.id === 'wzm' && !isMysticUnlocked()) || (c.id === 'mistikwiz' && !isMistikwizzUnlocked()) || (c.id === 'dcakuma' && !isDCAkumaUnlocked()) || (c.id === 'miguel1' && !isMiguel1Unlocked()))) { renderSelect(); return; }
   state.picks = [{ charId: c.id }];
@@ -4276,6 +4309,7 @@ function installBindings() {
   }
 
   window.addEventListener('keydown', (e) => {
+    if (shouldDeferKeyboardToControl(e.target)) return;
     const k = e.key.toLowerCase();
     Audio.init(); Audio.resume();
     if (e.repeat && Game.screen !== 'fight') return;
