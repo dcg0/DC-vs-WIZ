@@ -1,42 +1,45 @@
-# clik enlace ala paguina del juego
-🔗https://gooey.ai/2/keyRb
-🔗https://gooey.ai/2/keyRb
+# DC vs WIZKAS — Arcade Tag Fighter
+
+Combates arcade por equipos con personajes, asistencias y una presentación inspirada en las recreativas. Juega en la web o descarga la versión para Android.
 
 [![Deploy site to GitHub Pages](https://github.com/dcg0/DC-vs-WIZ/actions/workflows/pages.yml/badge.svg)](https://github.com/dcg0/DC-vs-WIZ/actions/workflows/pages.yml)
 [![Validate](https://github.com/dcg0/DC-vs-WIZ/actions/workflows/ci.yml/badge.svg)](https://github.com/dcg0/DC-vs-WIZ/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/dcg0/DC-vs-WIZ/actions/workflows/codeql.yml/badge.svg)](https://github.com/dcg0/DC-vs-WIZ/actions/workflows/codeql.yml) [![Política de seguridad](https://img.shields.io/badge/Seguridad-SECURITY.md-157a53?logo=github)](SECURITY.md)
-🔗https://dcg0.github.io/DC-vs-WIZ/
-# ve al enlace🤔🧐🙄 te lleva demo
-![Imagen 1](Imagen%201.png)
-![Imagen 2](Imagen%202.png)
-🔗https://dcg0.github.io/DC-laboratory/
-🔗https://dcg0.github.io/DC-vs-WIZ/
-# DC vs WIZKAS
+[![CodeQL](https://github.com/dcg0/DC-vs-WIZ/actions/workflows/codeql.yml/badge.svg)](https://github.com/dcg0/DC-vs-WIZ/actions/workflows/codeql.yml)
 
-**DC laboratoriy**
+## Jugar
 
-## Jugar y descargar
-
+- [Abrir la página del juego](https://dcg0.github.io/DC-vs-WIZ/)
+- [Jugar directamente en el navegador](https://dcg0.github.io/DC-vs-WIZ/game/game.html)
 - [Descargar la APK para Android](https://github.com/dcg0/DC-vs-WIZ/releases/latest/download/DC-vs-WIZ.apk)
 - [Descargar el juego web](https://github.com/dcg0/DC-vs-WIZ/releases/latest/download/DC-vs-WIZ-web.zip)
 
+![Portada de DC vs WIZKAS](game/assets/portada.png)
+
+## Vista previa
+
+![Captura de la demo](Imagen%201.png)
+
+![Captura adicional](Imagen%202.png)
+
 ## Compilar la APK
 
-La APK es un contenedor Android WebView. El build copia automáticamente el juego de `game/` a los assets Android.
+La aplicación Android es un contenedor WebView. Gradle copia el contenido de `game/` a los assets de Android antes de compilar.
 
 ```bash
 cd android
 ./gradlew assembleRelease
 ```
 
-El resultado se genera en `android/app/build/outputs/apk/release/app-release-unsigned.apk`. Para
-distribución, firma el APK con una clave Android.
+El APK sin firmar se genera en `android/app/build/outputs/apk/release/app-release-unsigned.apk`. Para distribuirlo, fírmalo con una clave Android.
+
+## Prototipo
+
+[Ver el prototipo en Gooey](https://gooey.ai/2/keyRb)
 
 ## Seguridad
 
-Consulta [SECURITY.md](SECURITY.md) para informar vulnerabilidades de forma privada.
+Consulta [SECURITY.md](SECURITY.md) para informar una vulnerabilidad de forma privada.
 
+---
 
-Autor:  DC-Laboratory
-proyectos dc laboratorio un demo de la proxima entrega un juego recuerdo de recreativas de los 90 proximamente...
-Gracias esperenlo pronto 😂😎😏
+Autor: DC-Laboratory

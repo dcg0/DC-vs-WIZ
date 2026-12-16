@@ -2,25 +2,239 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#090b21">
-  <meta name="description" content="DC vs WIZKAS — Arcade Tag Fighter. Juega en la web o descarga la APK.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080a1b">
+  <meta name="description" content="DC vs WIZKAS: combate arcade por equipos, personajes y combos. Juega en el navegador o descarga la versión Android.">
   <title>DC vs WIZKAS — Arcade Tag Fighter</title>
   <style>
-    :root{--bg:#080a1b;--panel:#12162f;--cyan:#62efff;--pink:#ff4e9a;--yellow:#ffe66d;--text:#f4f5ff;--muted:#a7afd1}
-    *{box-sizing:border-box}body{margin:0;color:var(--text);font-family:Inter,system-ui,sans-serif;background:radial-gradient(circle at 15% 0,#26366d 0,#0c1030 38%,var(--bg) 78%);min-height:100vh}
-    .wrap{max-width:1120px;margin:auto;padding:28px 20px 56px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px}.brand{font-weight:900;letter-spacing:.12em;color:var(--cyan);font-size:clamp(16px,3vw,24px)}.tag{color:var(--yellow);font-size:12px;letter-spacing:.18em;text-transform:uppercase}
-    .hero{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:center;padding:76px 0 54px}.kicker{color:var(--pink);font-weight:800;letter-spacing:.2em;text-transform:uppercase}.title{font-size:clamp(42px,8vw,88px);line-height:.92;margin:16px 0;background:linear-gradient(100deg,var(--cyan),#fff,var(--pink));-webkit-background-clip:text;color:transparent}.lead{font-size:clamp(17px,2.4vw,22px);color:var(--muted);max-width:620px;line-height:1.5}.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}.btn{display:inline-flex;align-items:center;justify-content:center;padding:14px 20px;border-radius:12px;color:#071024;text-decoration:none;font-weight:900;background:linear-gradient(135deg,var(--cyan),#a8f9ff);box-shadow:0 10px 30px #2ae5ff33}.btn.alt{background:linear-gradient(135deg,var(--pink),#ff9cc8);box-shadow:0 10px 30px #ff4e9a33}.btn.ghost{color:var(--text);background:#ffffff12;border:1px solid #ffffff2e;box-shadow:none}.poster{border:1px solid #ffffff2b;border-radius:26px;padding:10px;background:#ffffff0b;box-shadow:0 20px 80px #0008;transform:rotate(2deg)}.poster img{display:block;width:100%;border-radius:18px;max-height:430px;object-fit:cover}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card{padding:22px;border:1px solid #ffffff1c;border-radius:18px;background:linear-gradient(145deg,#ffffff12,#ffffff05)}.card h3{margin:0 0 8px;color:var(--cyan)}.card p{margin:0;color:var(--muted);line-height:1.5}.foot{margin-top:48px;color:#7780a8;font-size:13px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}.foot a{color:var(--cyan)}@media(max-width:760px){.hero{grid-template-columns:1fr;padding-top:50px}.poster{max-width:520px;margin:auto}.cards{grid-template-columns:1fr}}
+    :root {
+      color-scheme: dark;
+      --bg: #080a1b;
+      --panel: rgba(18, 22, 47, .76);
+      --cyan: #62efff;
+      --pink: #ff4e9a;
+      --yellow: #ffe66d;
+      --text: #f4f5ff;
+      --muted: #b2bad8;
+      --line: rgba(212, 229, 255, .15);
+    }
+
+    * { box-sizing: border-box; }
+    html { min-width: 320px; background: var(--bg); }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(ellipse at 8% 4%, rgba(44, 77, 157, .5), transparent 38rem),
+        radial-gradient(ellipse at 96% 40%, rgba(161, 32, 112, .22), transparent 36rem),
+        linear-gradient(145deg, #0b1028 0%, #080a1b 55%, #090719 100%);
+    }
+
+    a { color: inherit; }
+    a:focus-visible { outline: 3px solid var(--yellow); outline-offset: 4px; }
+    .wrap { width: min(1160px, 100%); margin: 0 auto; padding: 26px 24px 38px; }
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 9px 0 22px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: inline-flex; align-items: center; gap: 12px; font-weight: 950; letter-spacing: .14em; }
+    .brand-mark {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border: 1px solid rgba(98, 239, 255, .65);
+      border-radius: 13px;
+      color: var(--cyan);
+      background: linear-gradient(145deg, rgba(98, 239, 255, .18), rgba(255, 78, 154, .15));
+      box-shadow: 0 0 25px rgba(98, 239, 255, .14), inset 0 0 16px rgba(98, 239, 255, .08);
+      font-size: 13px;
+      letter-spacing: .04em;
+    }
+    .brand-name { font-size: clamp(14px, 2.1vw, 19px); }
+    .tag {
+      padding: 8px 12px;
+      border: 1px solid rgba(255, 230, 109, .25);
+      border-radius: 999px;
+      color: var(--yellow);
+      background: rgba(255, 230, 109, .06);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.08fr .92fr;
+      gap: clamp(28px, 5vw, 66px);
+      align-items: center;
+      padding: clamp(54px, 9vw, 106px) 0 68px;
+    }
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--pink);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+    .kicker::before { width: 25px; height: 2px; content: ""; background: currentColor; box-shadow: 0 0 12px currentColor; }
+    .title {
+      max-width: 720px;
+      margin: 18px 0 20px;
+      font-size: clamp(48px, 8.8vw, 94px);
+      font-weight: 1000;
+      letter-spacing: -.065em;
+      line-height: .91;
+      background: linear-gradient(105deg, #fff 5%, var(--cyan) 53%, #ff8ac1 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 12px 35px rgba(98, 239, 255, .13));
+    }
+    .lead { max-width: 610px; margin: 0; color: var(--muted); font-size: clamp(16px, 2vw, 20px); line-height: 1.68; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    .btn {
+      display: inline-flex;
+      min-height: 50px;
+      align-items: center;
+      justify-content: center;
+      padding: 13px 18px;
+      border: 1px solid transparent;
+      border-radius: 13px;
+      color: #071024;
+      background: linear-gradient(135deg, var(--cyan), #b5fbff);
+      box-shadow: 0 12px 32px rgba(42, 229, 255, .2);
+      font-size: 14px;
+      font-weight: 900;
+      text-align: center;
+      text-decoration: none;
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 16px 36px rgba(42, 229, 255, .28); }
+    .btn.alt { color: #21091a; background: linear-gradient(135deg, var(--pink), #ffafd0); box-shadow: 0 12px 32px rgba(255, 78, 154, .18); }
+    .btn.alt:hover { box-shadow: 0 16px 36px rgba(255, 78, 154, .27); }
+    .btn.ghost { border-color: var(--line); color: var(--text); background: rgba(255, 255, 255, .055); box-shadow: none; }
+    .btn.ghost:hover { border-color: rgba(98, 239, 255, .48); }
+
+    .poster {
+      position: relative;
+      isolation: isolate;
+      padding: 10px;
+      border: 1px solid rgba(210, 230, 255, .24);
+      border-radius: 27px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, .15), rgba(255, 255, 255, .025));
+      box-shadow: 0 30px 90px rgba(0, 0, 0, .52), 0 0 50px rgba(98, 239, 255, .09);
+      transform: rotate(1.4deg);
+    }
+    .poster::before { position: absolute; z-index: -1; inset: 16px -15px -15px 16px; border: 1px solid rgba(255, 78, 154, .27); border-radius: 27px; content: ""; }
+    .poster img { display: block; width: 100%; max-height: 470px; border-radius: 18px; object-fit: cover; object-position: center; }
+    .poster-label {
+      position: absolute;
+      right: 22px;
+      bottom: 22px;
+      padding: 9px 12px;
+      border: 1px solid rgba(255, 255, 255, .2);
+      border-radius: 10px;
+      color: white;
+      background: rgba(6, 7, 21, .82);
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      backdrop-filter: blur(12px);
+    }
+
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+    .card {
+      position: relative;
+      min-height: 154px;
+      overflow: hidden;
+      padding: 23px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, .075), rgba(255, 255, 255, .025));
+      box-shadow: inset 0 1px rgba(255, 255, 255, .045);
+    }
+    .card::before { position: absolute; top: 0; left: 23px; width: 42px; height: 2px; content: ""; background: var(--cyan); box-shadow: 0 0 14px var(--cyan); }
+    .card:nth-child(2)::before { background: var(--pink); box-shadow: 0 0 14px var(--pink); }
+    .card:nth-child(3)::before { background: var(--yellow); box-shadow: 0 0 14px var(--yellow); }
+    .card h2 { margin: 0 0 10px; color: var(--cyan); font-size: 16px; letter-spacing: .035em; }
+    .card:nth-child(2) h2 { color: #ff8abc; }
+    .card:nth-child(3) h2 { color: var(--yellow); }
+    .card p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+    .foot { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-top: 45px; padding-top: 20px; border-top: 1px solid var(--line); color: #9199b8; font-size: 13px; }
+    .foot a { color: var(--cyan); text-decoration-color: rgba(98, 239, 255, .45); text-underline-offset: 3px; }
+
+    @media (max-width: 760px) {
+      .wrap { padding: 18px 18px 30px; }
+      .hero { grid-template-columns: 1fr; gap: 38px; padding: 53px 0 45px; }
+      .hero-copy { text-align: center; }
+      .kicker { justify-content: center; }
+      .title, .lead { margin-right: auto; margin-left: auto; }
+      .actions { justify-content: center; }
+      .poster { width: min(100%, 520px); margin: 0 auto; }
+      .cards { grid-template-columns: 1fr; }
+      .card { min-height: 0; }
+    }
+    @media (max-width: 460px) {
+      .top { align-items: flex-start; }
+      .brand { gap: 9px; }
+      .brand-mark { width: 36px; height: 36px; border-radius: 11px; }
+      .tag { max-width: 138px; padding: 7px 9px; font-size: 9px; line-height: 1.5; text-align: center; white-space: normal; }
+      .actions { display: grid; grid-template-columns: 1fr; }
+      .btn { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+      .poster { transform: none; }
+    }
   </style>
 </head>
 <body>
   <main class="wrap">
-    <header class="top"><div class="brand">DC VS WIZKAS</div><div class="tag">Arcade Tag Fighter · 2 vs 2</div></header>
-    <section class="hero">
-      <div><div class="kicker">Elige tu equipo</div><h1 class="title">Entra a la arena.</h1><p class="lead">Combates arcade, cadenas mágicas, hiper combos y personajes con estilo propio. Juega directamente en tu navegador o descarga la APK para Android.</p><div class="actions"><a class="btn" href="game/game.html">Jugar ahora</a><a class="btn alt" href="https://github.com/dcg0/DC-vs-WIZ/releases/latest/download/DC-vs-WIZ.apk">Descargar APK</a><a class="btn ghost" href="https://github.com/dcg0/DC-vs-WIZ/releases/latest/download/DC-vs-WIZ-web.zip">Descargar juego web</a></div></div>
-      <div class="poster"><img src="game/assets/portada.png" alt="DC vs WIZKAS"></div>
+    <header class="top" aria-label="DC vs WIZKAS">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">DC</span><span class="brand-name">DC VS WIZKAS</span></div>
+      <div class="tag">Arcade Tag Fighter · 2 vs 2</div>
+    </header>
+
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <div class="kicker">Elige tu equipo</div>
+        <h1 class="title" id="page-title">Entra a<br>la arena.</h1>
+        <p class="lead">Combates arcade, cadenas mágicas, hiper combos y personajes con estilo propio. Juega directamente en tu navegador o descarga la versión para Android.</p>
+        <nav class="actions" aria-label="Opciones para jugar">
+          <a class="btn" href="game/game.html">Jugar ahora</a>
+          <a class="btn alt" href="https://github.com/dcg0/DC-vs-WIZ/releases/latest/download/DC-vs-WIZ.apk">Descargar APK</a>
+          <a class="btn ghost" href="https://github.com/dcg0/DC-vs-WIZ/releases/latest/download/DC-vs-WIZ-web.zip">Descargar juego web</a>
+        </nav>
+      </div>
+      <div class="poster">
+        <img src="game/assets/portada.png" alt="Arte de portada de DC vs WIZKAS">
+        <span class="poster-label">El combate comienza</span>
+      </div>
     </section>
-    <section class="cards"><article class="card"><h3>2 vs 2</h3><p>Arma tu equipo, cambia de personaje y aprovecha las asistencias durante el combate.</p></article><article class="card"><h3>Personajes secretos</h3><p>Desbloquea variantes, jefes y tarjetas especiales con sorpresas en la selección.</p></article><article class="card"><h3>Hecho para arcade</h3><p>Controles táctiles, seis botones, música ROLA2 y una arena lista para jugar.</p></article></section>
-    <footer class="foot"><span>DC vs WIZKAS · versión remasterizada</span><span><a href="https://github.com/dcg0/DC-vs-WIZ">Código fuente en GitHub</a></span></footer>
+
+    <section class="cards" aria-label="Características del juego">
+      <article class="card"><h2>2 vs 2</h2><p>Arma tu equipo, cambia de personaje y aprovecha las asistencias durante el combate.</p></article>
+      <article class="card"><h2>Personajes secretos</h2><p>Descubre variantes, jefes y tarjetas especiales en la pantalla de selección.</p></article>
+      <article class="card"><h2>Hecho para arcade</h2><p>Controles táctiles, seis botones, música ROLA2 y una arena lista para jugar.</p></article>
+    </section>
+
+    <footer class="foot">
+      <span>DC vs WIZKAS · Arcade Tag Fighter</span>
+      <span><a href="https://github.com/dcg0/DC-vs-WIZ">Ver el código fuente en GitHub</a></span>
+    </footer>
   </main>
-</body></html>
+</body>
+</html>

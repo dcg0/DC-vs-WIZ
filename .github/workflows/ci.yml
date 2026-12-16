@@ -62,6 +62,9 @@ jobs:
           print("Static validation passed")
           PY
 
+      - name: Run game smoke checks
+        run: python3 scripts/smoke_check.py
+
   android:
     name: Build Android debug APK
     runs-on: ubuntu-latest
