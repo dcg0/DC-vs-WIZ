@@ -43,3 +43,4 @@ Consulta [SECURITY.md](SECURITY.md) para informar una vulnerabilidad de forma pr
 ---
 
 Autor: DC-Laboratory
+> **Nota:** el `.gitignore` de este repositorio sigue el estándar universal de DC-LAB, adaptado a este proyecto conservando sus reglas específicas.
