@@ -1,10 +1,11 @@
 # DC vs WIZKAS — Arcade Tag Fighter
 
-Combates arcade por equipos con personajes, asistencias y una presentación inspirada en las recreativas. Juega en la web o descarga la versión para Android.
+Combates arcade uno contra uno con personajes y una presentación inspirada en las recreativas. Juega en la web o descarga la versión para Android.
 
 [![Deploy site to GitHub Pages](https://github.com/dcg0/DC-vs-WIZ/actions/workflows/pages.yml/badge.svg)](https://github.com/dcg0/DC-vs-WIZ/actions/workflows/pages.yml)
 [![Validate](https://github.com/dcg0/DC-vs-WIZ/actions/workflows/ci.yml/badge.svg)](https://github.com/dcg0/DC-vs-WIZ/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/dcg0/DC-vs-WIZ/actions/workflows/codeql.yml/badge.svg)](https://github.com/dcg0/DC-vs-WIZ/actions/workflows/codeql.yml)
+[![Static security checks](https://github.com/dcg0/DC-vs-WIZ/actions/workflows/security.yml/badge.svg)](https://github.com/dcg0/DC-vs-WIZ/actions/workflows/security.yml)
 
 ## Jugar
 
@@ -31,10 +32,6 @@ cd android
 ```
 
 El APK sin firmar se genera en `android/app/build/outputs/apk/release/app-release-unsigned.apk`. Para distribuirlo, fírmalo con una clave Android.
-
-## Prototipo
-
-[Ver el prototipo en Gooey](https://gooey.ai/2/keyRb)
 
 ## Seguridad
 

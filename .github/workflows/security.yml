@@ -1,0 +1,79 @@
+name: Security checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  static-security:
+    name: Static security checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout@v7.0.1
+
+      - name: Check security files
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s .gitignore
+          test -s SECURITY.md
+
+      - name: Detect likely committed secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Google key boundaries avoid matching a substring inside embedded base64 sprites.
+          patterns=(
+            'BEGIN ((RSA|EC|OPENSSH|PGP) )?PRIVATE KEY'
+            'AKIA[0-9A-Z]{16}'
+            'gh[pousr]_[A-Za-z0-9_]{20,}'
+            '(?<![A-Za-z0-9+/])AIza[0-9A-Za-z_-]{35}(?![A-Za-z0-9+/_=-])'
+          )
+          for pattern in "${patterns[@]}"; do
+            set +e
+            git grep -l -I -P "$pattern" -- . ':!SECURITY.md'
+            result=$?
+            set -e
+            if [ "$result" -eq 0 ]; then
+              echo 'Potential secret detected. Remove it and rotate it before merging.' >&2
+              exit 1
+            elif [ "$result" -ne 1 ]; then
+              echo 'Secret scan could not complete.' >&2
+              exit "$result"
+            fi
+          done
+
+      - name: Check unsafe target links in HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import subprocess
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          class LinkCheck(HTMLParser):
+              def __init__(self, path):
+                  super().__init__()
+                  self.path = path
+                  self.errors = []
+
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  if (attrs.get('target') or '').lower() == '_blank':
+                      rel = (attrs.get('rel') or '').lower().split()
+                      if 'noopener' not in rel:
+                          self.errors.append(f'{self.path}:{self.getpos()[0]}: <{tag}> missing noopener')
+
+          paths = subprocess.check_output(['git', 'ls-files', '-z', '--', '*.html']).split(b'\0')
+          errors = []
+          for name in filter(None, paths):
+              path = Path(name.decode('utf-8'))
+              check = LinkCheck(path)
+              check.feed(path.read_text(encoding='utf-8'))
+              errors.extend(check.errors)
+          if errors:
+              print('\n'.join(errors))
+              raise SystemExit('Every target=_blank element must include rel="noopener".')
+          PY
