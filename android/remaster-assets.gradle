@@ -1,0 +1,34 @@
+/* Android-only game adjustment. The published game remains untouched. */
+ext.remasterGameHtml = { String source ->
+    def replacements = [
+        [
+            before: '''      else if (a === 'continue') {
+        if (Game.mode === 'arcade') {
+          if (Game.arcadeComplete) { Game.world = null; Game.arcadeComplete = false; setScreen('menu'); }
+          else Game.advanceArcade();
+        } else if (Game.mode === 'versus' || Game.mode === 'practice') Game.beginFight();
+        else setScreen('menu');
+      }''',
+            after: '''      else if (a === 'continue') {
+        if (Game.mode === 'arcade') {
+          if (Game.arcadeComplete) { Game.world = null; Game.arcadeComplete = false; setScreen('menu'); }
+          else if (Game.world && Game.world.winner === 1) Game.advanceArcade();
+          // GAME OVER incluye derrota o empate; conserva personaje, victorias y etapa.
+          else if (Game.world && Game.world.over && (Game.world.winner === 0 || Game.world.winner === 2)) Game.beginFight();
+        } else if (Game.mode === 'versus' || Game.mode === 'practice') Game.beginFight();
+        else setScreen('menu');
+      }'''
+        ],
+        [
+            before: '''this.showResult('GAME OVER', ['Derrota en ' + arcadeRoute()[this.stage].label, `Combates ganados: ${this.wins}`, 'VUELVE AL MENÚ PARA REINTENTAR']);''',
+            after: '''this.showResult('GAME OVER', ['Derrota en ' + arcadeRoute()[this.stage].label, `Combates ganados: ${this.wins}`, 'PULSA JUGAR OTRA VEZ PARA REINTENTAR']);'''
+        ]
+    ]
+    replacements.each { replacement ->
+        if (source.count(replacement.before) != 1) {
+            throw new GradleException('La fuente del juego cambió: no se puede aplicar la remasterización Android con seguridad')
+        }
+        source = source.replace(replacement.before, replacement.after)
+    }
+    return source
+}

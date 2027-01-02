@@ -75,3 +75,6 @@ jobs:
       - name: Assemble debug APK
         working-directory: android
         run: ./gradlew --no-daemon assembleDebug
+
+      - name: Verify packaged game and media
+        run: python3 scripts/verify_android_apk.py android/app/build/outputs/apk/debug/app-debug.apk

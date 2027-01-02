@@ -24,14 +24,16 @@ Combates arcade uno contra uno con personajes y una presentación inspirada en l
 
 ## Compilar la APK
 
-La aplicación Android es un contenedor WebView. Gradle copia el contenido de `game/` a los assets de Android antes de compilar.
+La aplicación Android es un contenedor WebView. Gradle genera los assets de Android a partir de `game/` sin modificar el juego web y aplica en la copia Android la corrección del botón de reintento arcade.
 
 ```bash
 cd android
 ./gradlew assembleRelease
 ```
 
-El APK sin firmar se genera en `android/app/build/outputs/apk/release/app-release-unsigned.apk`. Para distribuirlo, fírmalo con una clave Android.
+El APK sin firmar se genera en `android/app/build/outputs/apk/release/app-release-unsigned.apk`. Para que Android lo acepte como actualización de una versión instalada, debe firmarse con la misma clave de esa versión.
+
+Para comprobar que la APK contiene el juego y la música esperados, desde la raíz del repositorio ejecuta `python3 scripts/verify_android_apk.py RUTA_DE_LA_APK`.
 
 ## Seguridad
 
