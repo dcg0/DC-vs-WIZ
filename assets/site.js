@@ -259,7 +259,7 @@
   function renderProgress() {
     el("openingProgress").innerHTML = SCENES.map(function (s, n) {
       var cls = "opening-segment" + ((opState === "done" || (opState === "playing" && n < opStep)) ? " is-done" : "") + ((opState === "playing" && n === opStep) ? " is-active" : "");
-      return '<span class="' + cls + '" title="' + s.label + '">' + s.id + "</span>";
+      return '<span class="' + cls + '" title="' + s.label + '"></span>';
     }).join("");
   }
   function renderStage() {
