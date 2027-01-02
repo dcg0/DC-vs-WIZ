@@ -313,7 +313,8 @@
   el("openingFullscreen").addEventListener("click", toggleFullscreen);
   document.addEventListener("keydown", function (e) {
     var t = e.target;
-    if (t instanceof HTMLElement && ["INPUT", "TEXTAREA", "BUTTON", "A", "SELECT"].indexOf(t.tagName) >= 0) return;
+    // Los controles nativos de medios deben recibir sus propias teclas.
+    if (t instanceof HTMLElement && ["INPUT", "TEXTAREA", "BUTTON", "A", "SELECT", "VIDEO", "AUDIO"].indexOf(t.tagName) >= 0) return;
     if (e.code === "Space") { e.preventDefault(); if (opState === "playing") skipOpening(); else startOpening(); }
     else if (e.key.toLowerCase() === "m") toggleMute();
     else if (e.key.toLowerCase() === "f") toggleFullscreen();
