@@ -3,241 +3,169 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080a1b">
-  <meta name="description" content="DC vs WIZKAS: combate arcade uno contra uno, personajes y combos. Juega en el navegador o descarga la versión Android.">
-  <title>DC vs WIZKAS — Arcade Tag Fighter</title>
-  <style>
-    :root {
-      color-scheme: dark;
-      --bg: #080a1b;
-      --panel: rgba(18, 22, 47, .76);
-      --cyan: #62efff;
-      --pink: #ff4e9a;
-      --yellow: #ffe66d;
-      --text: #f4f5ff;
-      --muted: #b2bad8;
-      --line: rgba(212, 229, 255, .15);
-    }
-
-    * { box-sizing: border-box; }
-    html { min-width: 320px; background: var(--bg); }
-    body {
-      min-height: 100vh;
-      margin: 0;
-      color: var(--text);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background:
-        radial-gradient(ellipse at 8% 4%, rgba(44, 77, 157, .5), transparent 38rem),
-        radial-gradient(ellipse at 96% 40%, rgba(161, 32, 112, .22), transparent 36rem),
-        linear-gradient(145deg, #0b1028 0%, #080a1b 55%, #090719 100%);
-    }
-
-    a { color: inherit; }
-    a:focus-visible { outline: 3px solid var(--yellow); outline-offset: 4px; }
-    .wrap { width: min(1160px, 100%); margin: 0 auto; padding: 26px 24px 38px; }
-    .top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 18px;
-      padding: 9px 0 22px;
-      border-bottom: 1px solid var(--line);
-    }
-    .brand { display: inline-flex; align-items: center; gap: 12px; font-weight: 950; letter-spacing: .14em; }
-    .brand-mark {
-      display: grid;
-      width: 42px;
-      height: 42px;
-      place-items: center;
-      border: 1px solid rgba(98, 239, 255, .65);
-      border-radius: 13px;
-      color: var(--cyan);
-      background: linear-gradient(145deg, rgba(98, 239, 255, .18), rgba(255, 78, 154, .15));
-      box-shadow: 0 0 25px rgba(98, 239, 255, .14), inset 0 0 16px rgba(98, 239, 255, .08);
-      font-size: 13px;
-      letter-spacing: .04em;
-    }
-    .brand-name { font-size: clamp(14px, 2.1vw, 19px); }
-    .tag {
-      padding: 8px 12px;
-      border: 1px solid rgba(255, 230, 109, .25);
-      border-radius: 999px;
-      color: var(--yellow);
-      background: rgba(255, 230, 109, .06);
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: .16em;
-      text-transform: uppercase;
-      white-space: nowrap;
-    }
-
-    .hero {
-      display: grid;
-      grid-template-columns: 1.08fr .92fr;
-      gap: clamp(28px, 5vw, 66px);
-      align-items: center;
-      padding: clamp(54px, 9vw, 106px) 0 68px;
-    }
-    .kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      color: var(--pink);
-      font-size: 12px;
-      font-weight: 900;
-      letter-spacing: .2em;
-      text-transform: uppercase;
-    }
-    .kicker::before { width: 25px; height: 2px; content: ""; background: currentColor; box-shadow: 0 0 12px currentColor; }
-    .title {
-      max-width: 720px;
-      margin: 18px 0 20px;
-      font-size: clamp(48px, 8.8vw, 94px);
-      font-weight: 1000;
-      letter-spacing: -.065em;
-      line-height: .91;
-      background: linear-gradient(105deg, #fff 5%, var(--cyan) 53%, #ff8ac1 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      filter: drop-shadow(0 12px 35px rgba(98, 239, 255, .13));
-    }
-    .lead { max-width: 610px; margin: 0; color: var(--muted); font-size: clamp(16px, 2vw, 20px); line-height: 1.68; }
-    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
-    .btn {
-      display: inline-flex;
-      min-height: 50px;
-      align-items: center;
-      justify-content: center;
-      padding: 13px 18px;
-      border: 1px solid transparent;
-      border-radius: 13px;
-      color: #071024;
-      background: linear-gradient(135deg, var(--cyan), #b5fbff);
-      box-shadow: 0 12px 32px rgba(42, 229, 255, .2);
-      font-size: 14px;
-      font-weight: 900;
-      text-align: center;
-      text-decoration: none;
-      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
-    }
-    .btn:hover { transform: translateY(-2px); box-shadow: 0 16px 36px rgba(42, 229, 255, .28); }
-    .btn.alt { color: #21091a; background: linear-gradient(135deg, var(--pink), #ffafd0); box-shadow: 0 12px 32px rgba(255, 78, 154, .18); }
-    .btn.alt:hover { box-shadow: 0 16px 36px rgba(255, 78, 154, .27); }
-    .btn.ghost { border-color: var(--line); color: var(--text); background: rgba(255, 255, 255, .055); box-shadow: none; }
-    .btn.ghost:hover { border-color: rgba(98, 239, 255, .48); }
-
-    .poster {
-      position: relative;
-      isolation: isolate;
-      justify-self: center;
-      width: fit-content;
-      max-width: 100%;
-      padding: 10px;
-      border: 1px solid rgba(210, 230, 255, .24);
-      border-radius: 27px;
-      background: linear-gradient(145deg, rgba(255, 255, 255, .15), rgba(255, 255, 255, .025));
-      box-shadow: 0 30px 90px rgba(0, 0, 0, .52), 0 0 50px rgba(98, 239, 255, .09);
-      transform: rotate(1.4deg);
-    }
-    .poster::before { position: absolute; z-index: -1; inset: 16px -15px -15px 16px; border: 1px solid rgba(255, 78, 154, .27); border-radius: 27px; content: ""; }
-    .poster img { display: block; width: auto; max-width: 100%; height: auto; max-height: min(530px, 64vh); border-radius: 18px; object-fit: contain; object-position: center; }
-    .poster-label {
-      position: absolute;
-      right: 22px;
-      bottom: 22px;
-      padding: 9px 12px;
-      border: 1px solid rgba(255, 255, 255, .2);
-      border-radius: 10px;
-      color: white;
-      background: rgba(6, 7, 21, .82);
-      font-size: 10px;
-      font-weight: 900;
-      letter-spacing: .16em;
-      text-transform: uppercase;
-      backdrop-filter: blur(12px);
-    }
-
-    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
-    .card {
-      position: relative;
-      min-height: 154px;
-      overflow: hidden;
-      padding: 23px;
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      background: linear-gradient(145deg, rgba(255, 255, 255, .075), rgba(255, 255, 255, .025));
-      box-shadow: inset 0 1px rgba(255, 255, 255, .045);
-    }
-    .card::before { position: absolute; top: 0; left: 23px; width: 42px; height: 2px; content: ""; background: var(--cyan); box-shadow: 0 0 14px var(--cyan); }
-    .card:nth-child(2)::before { background: var(--pink); box-shadow: 0 0 14px var(--pink); }
-    .card:nth-child(3)::before { background: var(--yellow); box-shadow: 0 0 14px var(--yellow); }
-    .card h2 { margin: 0 0 10px; color: var(--cyan); font-size: 16px; letter-spacing: .035em; }
-    .card:nth-child(2) h2 { color: #ff8abc; }
-    .card:nth-child(3) h2 { color: var(--yellow); }
-    .card p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
-    .foot { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-top: 45px; padding-top: 20px; border-top: 1px solid var(--line); color: #9199b8; font-size: 13px; }
-    .foot a { color: var(--cyan); text-decoration-color: rgba(98, 239, 255, .45); text-underline-offset: 3px; }
-
-    @media (max-width: 760px) {
-      .wrap { padding: 18px 18px 30px; }
-      .hero { grid-template-columns: 1fr; gap: 38px; padding: 53px 0 45px; }
-      .hero-copy { text-align: center; }
-      .kicker { justify-content: center; }
-      .title, .lead { margin-right: auto; margin-left: auto; }
-      .actions { justify-content: center; }
-      .poster { width: fit-content; max-width: 100%; margin: 0 auto; }
-      .cards { grid-template-columns: 1fr; }
-      .card { min-height: 0; }
-    }
-    @media (max-width: 460px) {
-      .top { align-items: flex-start; }
-      .brand { gap: 9px; }
-      .brand-mark { width: 36px; height: 36px; border-radius: 11px; }
-      .tag { max-width: 138px; padding: 7px 9px; font-size: 9px; line-height: 1.5; text-align: center; white-space: normal; }
-      .actions { display: grid; grid-template-columns: 1fr; }
-      .btn { width: 100%; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
-      .poster { transform: none; }
-    }
-  </style>
+  <meta name="theme-color" content="#0B0B12">
+  <meta name="description" content="Opening animado del juego árcade Violencia de barrio: DC vs WIZ. Seis jugadores, logos que caen a golpes, choque de puños y fichas de personaje.">
+  <title>Violencia de barrio: DC vs WIZ · Opening árcade</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="manifest" href="assets/manifest.json">
+  <link rel="preload" as="image" href="assets/media/logo.jpg">
+  <link rel="preload" as="image" href="assets/media/poster.jpg">
+  <link rel="preload" as="image" href="assets/media/morgan-miguel.jpg">
+  <link rel="preload" as="image" href="assets/media/portrait-dc.png">
+  <link rel="preload" as="image" href="assets/media/portrait-wiizz.png">
+  <link rel="preload" as="image" href="assets/media/clash.png">
+  <link rel="preload" as="image" href="assets/media/burst.png">
+  <link rel="preload" as="image" href="assets/media/crew-corona.png">
+  <link rel="preload" as="image" href="assets/media/crew-chino.png">
+  <link rel="preload" as="image" href="assets/media/crew-rubio.png">
+  <link rel="preload" as="image" href="assets/media/crew-beanie.png">
+  <link rel="preload" as="image" href="assets/media/promo.png">
+  <link rel="preload" as="image" href="assets/media/app-poster.png">
+  <link rel="stylesheet" href="assets/fonts/fonts-local.css">
+  <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
-  <main class="wrap">
-    <header class="top" aria-label="DC vs WIZKAS">
-      <div class="brand"><span class="brand-mark" aria-hidden="true">DC</span><span class="brand-name">DC VS WIZKAS</span></div>
-      <div class="tag">Arcade Tag Fighter · 1 vs 1</div>
+  <div class="page-shell">
+    <div class="page-halftone" aria-hidden="true"></div>
+    <header class="page-header">
+      <div class="page-brand"><span class="page-brand-mark" aria-hidden="true">MC</span><span class="page-brand-name">Manuel Comics</span></div>
+      <span class="page-chip">Árcade de barrio + de 20 jugadores</span>
     </header>
+    <main class="page-main">
+      <figure class="page-logo" data-testid="page-logo"><img src="assets/media/logo.jpg" alt="Logotipo de Violencia de barrio: DC vs WIZ" width="1024" height="576"></figure>
 
-    <section class="hero" aria-labelledby="page-title">
-      <div class="hero-copy">
-        <div class="kicker">Elige tu personaje</div>
-        <h1 class="title" id="page-title">Entra a<br>la arena.</h1>
-        <p class="lead">Combates arcade, cadenas mágicas, hiper combos y personajes con estilo propio. Juega directamente en tu navegador o descarga la versión para Android.</p>
-        <nav class="actions" aria-label="Opciones para jugar">
-          <a class="btn" href="game/game.html">Jugar ahora</a>
-          <a class="btn alt" href="https://github.com/dcg0/DC-vs-WIZ/releases/latest/download/DC-vs-WIZ.apk">Descargar APK</a>
-          <a class="btn ghost" href="https://github.com/dcg0/DC-vs-WIZ/releases/latest/download/DC-vs-WIZ-web.zip">Descargar juego web</a>
-        </nav>
+      <section class="page-intro">
+        <p class="page-eyebrow">Opening animado · 16:9 · con sonido</p>
+        <h1 class="page-title">CARTEL DEL MANUEL</h1>
+        <p class="page-lede">Violencia de barrio: DC vs WIZ, el nuevo juego árcade con tu gente. Logos que caen a golpes, el VS eléctrico, el choque de puños y las fichas de más de veinte jugadores. Dale play al opening con el volumen arriba y escucha la historia completa.</p>
+        <button type="button" class="page-show-btn" data-testid="show-play" id="showPlay"><span aria-hidden="true">▶</span> Reproducir todo</button>
+      </section>
+
+      <section class="opening-section" aria-label="Opening animado">
+        <div class="opening-shell" id="openingShell">
+          <div class="opening-stage" data-testid="opening-stage" data-state="idle" data-scene="idle" id="openingStage">
+            <div class="op-scene op-scene--idle">
+              <div class="op-burst op-burst--idle" style="background-image:url(assets/media/burst.png)" aria-hidden="true"></div>
+              <div class="op-idle-content">
+                <p class="op-idle-kicker">Manuel Comics · árcade de barrio</p>
+                <div class="op-idle-lockup"><span class="op-word op-word--red op-word--idle">DC</span><span class="op-vs op-vs--idle">VS</span><span class="op-word op-word--violet op-word--idle">WIZ</span></div>
+                <p class="op-ribbon op-ribbon--idle"><span>Violencia de barrio</span></p>
+                <button type="button" class="op-start" data-testid="opening-start" id="openingStart"><span class="op-start-dot" aria-hidden="true"></span>Pulsa start</button>
+                <p class="op-idle-hint">15 segundos de intro · con sonido · se puede repetir</p>
+              </div>
+            </div>
+            <div class="op-frame" aria-hidden="true"></div>
+            <div class="op-scanlines" aria-hidden="true"></div>
+          </div>
+          <div class="opening-controls">
+            <div class="opening-progress" data-testid="opening-progress" id="openingProgress"></div>
+            <div class="opening-buttons">
+              <button type="button" class="opening-btn opening-btn--primary" data-testid="opening-play" id="openingPlay">Play</button>
+              <button type="button" class="opening-btn" aria-pressed="false" data-testid="opening-mute" id="openingMute">Sonido on</button>
+              <button type="button" class="opening-btn" data-testid="opening-fullscreen" id="openingFullscreen">Pantalla completa</button>
+              <span class="opening-status" id="openingStatus">Intro lista</span>
+            </div>
+          </div>
+          <p class="opening-a11y" role="status" id="openingA11y">Opening listo para reproducir.</p>
+          <p class="opening-help">Atajos: <kbd>espacio</kbd> reproducir o saltar · <kbd>M</kbd> silencio · <kbd>F</kbd> pantalla completa</p>
+        </div>
+      </section>
+
+      <figure class="page-video" data-testid="gameplay-video">
+        <video controls playsinline preload="metadata" poster="assets/media/clash-poster.jpg" src="assets/media/gameplay.mp4">Tu navegador no puede reproducir este video.</video>
+        <figcaption>El juego en movimiento, con la banda del barrio en pantalla.</figcaption>
+      </figure>
+
+      <section class="page-section story-section" aria-labelledby="historia">
+        <div class="page-section-head"><h2 id="historia" class="page-h2">La historia</h2><p class="page-section-note">Seis partes · voz femenina</p></div>
+        <div class="story-player" data-testid="story-player" data-state="idle" id="storyPlayer">
+          <div class="story-frame" id="storyFrame"></div>
+          <div class="story-caption">
+            <h3 class="story-heading" id="storyHeading">🔥 DC y Wizz: La Amenaza que Devoró al Barrio</h3>
+            <div id="storyParas"><p class="story-text story-text--lead">La amenaza que devoró al barrio, contada desde el principio. Dale play y escucha.</p></div>
+          </div>
+          <div class="story-controls">
+            <button type="button" class="story-btn story-btn--play" data-testid="story-play" id="storyPlay" aria-label="Play"><span aria-hidden="true">▶</span>Play</button>
+            <button type="button" class="story-btn" data-testid="story-restart" id="storyRestart">Reiniciar</button>
+            <span class="story-status" data-testid="story-status" id="storyStatus">Toca Play para escuchar la historia</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="page-section" aria-labelledby="elenco">
+        <div class="page-section-head"><h2 id="elenco" class="page-h2">El elenco</h2><p class="page-section-note">Seis jugadores, una sola barra.</p></div>
+        <div class="page-roster" id="pageRoster"></div>
+      </section>
+
+      <section class="page-section" aria-labelledby="cartel">
+        <div class="page-section-head"><h2 id="cartel" class="page-h2">EL CARTEL DEL MANUEL</h2><p class="page-section-note">La banda completa, en caricatura.</p></div>
+        <figure class="page-crew">
+          <img src="assets/media/poster.jpg" alt="Cartel de Manuel Comics con la banda de la barra en caricatura">
+          <figcaption>De aquí salen los personajes del opening: los mismos rostros del cartel, dibujados en estilo cómic de pelea.</figcaption>
+        </figure>
+      </section>
+
+      <section class="page-section page-promo" aria-labelledby="promo">
+        <div class="page-section-head"><h2 id="promo" class="page-h2">Todo en un solo juego</h2><p class="page-section-note">El collage oficial de la banda.</p></div>
+        <figure class="page-promo-figure"><img src="assets/media/promo.png" alt="Collage de la banda del barrio con perros, dragones y el rótulo de ataques caninos" data-testid="promo-image"></figure>
+        <div class="page-promo-body">
+          <ul class="page-promo-tags"><li>Historia</li><li>Trama</li><li>Acción</li><li>Violencia</li><li>Romance</li><li>Compañerismo</li><li>Moraleja</li></ul>
+          <p class="page-promo-lead">Todo eso, en un solo juego.</p>
+          <p class="page-promo-text">Compitiendo en el top 10 de los mejores juegos, posicionándose justo abajo de Grand Theft Auto 6. Patrocinado por la Disquete Flows Legendarios y su participación en el juego.</p>
+          <ol class="page-top" data-testid="top-games" id="topGames"></ol>
+          <figure class="page-sponsor" data-testid="sponsor-video">
+            <p class="page-sponsor-kicker">Patrocinado por la famosa disquera</p>
+            <p class="page-sponsor-name">Flows Legendarios</p>
+            <p class="page-sponsor-guest">Con la participación del famoso Orlando Buena Vida, el que le escribe las teteras a Snoop Dogg, Ice Cube y Rihanna, entre otros.</p>
+            <video controls playsinline preload="metadata" poster="assets/media/sponsor-poster.jpg" src="assets/media/sponsor.mp4">Tu navegador no puede reproducir este video.</video>
+          </figure>
+          <div class="page-apk">
+            <a class="page-apk-btn" href="https://github.com/dcg0/DC-vs-WIZ/releases/latest/download/DC-vs-WIZ.apk" target="_blank" rel="noreferrer noopener" data-testid="apk-download"><span aria-hidden="true">⬇</span> DESCARGAR LA APP</a>
+            <p class="page-apk-note">Descarga directa · APK firmada</p>
+            <p class="page-apk-platforms">Para Android, tablet, Android TV y PC · remasterizada completa</p>
+            <a class="page-apk-poster" href="https://github.com/dcg0/DC-vs-WIZ/releases/latest/download/DC-vs-WIZ.apk" target="_blank" rel="noreferrer noopener" data-testid="apk-image"><img src="assets/media/app-poster.png" alt="Cartel de la app remasterizada: toca para descargar el APK"><span class="page-apk-poster-note">Toca la imagen para descargar</span></a>
+          </div>
+        </div>
+      </section>
+
+      <section class="page-section" aria-labelledby="enlaces">
+        <div class="page-section-head"><h2 id="enlaces" class="page-h2">Juega y explora</h2><p class="page-section-note">Cuatro puertas, un solo barrio.</p></div>
+        <div class="page-links">
+          <a class="page-link-card" href="https://dcg0.github.io/DC-vs-WIZ/" target="_blank" rel="noreferrer noopener" data-testid="site-link-sitio"><span class="page-link-title">Sitio DC vs WIZ</span><span class="page-link-url">https://dcg0.github.io/DC-vs-WIZ/</span><span class="page-link-go" aria-hidden="true">Abrir ↗</span></a>
+          <a class="page-link-card" href="https://github.com/dcg0/DCemulator" target="_blank" rel="noreferrer noopener" data-testid="site-link-emulador"><span class="page-link-title">DCemulator en GitHub</span><span class="page-link-url">https://github.com/dcg0/DCemulator</span><span class="page-link-go" aria-hidden="true">Abrir ↗</span></a>
+          <a class="page-link-card" href="https://dcg0.github.io/DC-vs-WIZ/game/game.html" target="_blank" rel="noreferrer noopener" data-testid="site-link-juego"><span class="page-link-title">Jugar el juego</span><span class="page-link-url">https://dcg0.github.io/DC-vs-WIZ/game/game.html</span><span class="page-link-go" aria-hidden="true">Abrir ↗</span></a>
+        </div>
+      </section>
+
+      <section class="page-disclaimer" aria-labelledby="aviso">
+        <h2 id="aviso" class="page-disclaimer-title">Sobre el juego</h2>
+        <p>Violencia de barrio: DC vs WIZ es un juego árcade de Manuel Comics, con más de veinte jugadores. El arte, la animación y la música salen del cartel del Manuel.</p>
+      </section>
+
+      <section class="page-lab" aria-labelledby="laboratorio">
+        <h2 id="laboratorio" class="page-lab-title">¿Ya viste todo?</h2>
+        <p class="page-lab-text">Regresa al laboratorio para seguir armando al barrio.</p>
+        <a class="page-lab-btn" href="https://gooey.ai/2/keyRb" target="_blank" rel="noreferrer noopener" data-testid="back-to-lab"><span aria-hidden="true">↩</span> Regresar al laboratorio</a>
+      </section>
+    </main>
+    <footer class="page-footer"><span>Manuel Comics · Violencia de barrio</span><span>DC vs WIZ · edición barrio</span></footer>
+  </div>
+
+  <div class="show-overlay" data-testid="show-overlay" data-phase="opening" role="dialog" aria-modal="true" aria-label="Reproducción completa" id="showOverlay" hidden>
+    <div class="show-stage">
+      <div class="show-screen" id="showScreen">
+        <video class="show-video" playsinline controls data-testid="show-video" id="showVideo"></video>
+        <button type="button" class="show-close" data-testid="show-close" id="showClose" aria-label="Cerrar la reproducción">✕</button>
       </div>
-      <div class="poster">
-        <img src="game/assets/portada.webp" alt="Arte de portada de DC vs WIZKAS" width="1080" height="1752" decoding="async" fetchpriority="high">
-        <span class="poster-label">El combate comienza</span>
+      <div class="show-caption">
+        <p class="show-kicker" data-testid="show-phase" id="showPhase">Opening animado · 1 de 3</p>
+        <h2 class="show-heading" id="showHeading" hidden></h2>
+        <p class="show-text" id="showText">Logos, VS eléctrico y las fichas de los seis jugadores.</p>
+        <button type="button" class="show-again" data-testid="show-again" id="showAgain" hidden>Ver otra vez</button>
       </div>
-    </section>
+    </div>
+  </div>
 
-    <section class="cards" aria-label="Características del juego">
-      <article class="card"><h2>1 vs 1</h2><p>Elige tu personaje y enfréntate a tu rival en combates arcade.</p></article>
-      <article class="card"><h2>Personajes secretos</h2><p>Descubre variantes, jefes y tarjetas especiales en la pantalla de selección.</p></article>
-      <article class="card"><h2>Hecho para arcade</h2><p>Controles táctiles, seis botones, música ROLA2 y una arena lista para jugar.</p></article>
-    </section>
-
-    <footer class="foot">
-      <span>DC vs WIZKAS · Arcade Tag Fighter</span>
-      <span><a href="https://github.com/dcg0/DC-vs-WIZ">Ver el código fuente en GitHub</a></span>
-    </footer>
-  </main>
+  <script src="assets/site.js" defer></script>
 </body>
 </html>

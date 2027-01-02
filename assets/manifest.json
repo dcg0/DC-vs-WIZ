@@ -1,0 +1,12 @@
+{
+  "short_name": "DC vs WIZ",
+  "name": "Violencia de barrio: DC vs WIZ",
+  "icons": [
+    { "src": "favicon.svg", "type": "image/svg+xml", "sizes": "any" },
+    { "src": "media/logo.jpg", "type": "image/jpeg", "sizes": "994x600" }
+  ],
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#0B0B12",
+  "background_color": "#0B0B12"
+}
